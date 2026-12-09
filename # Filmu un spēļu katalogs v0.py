@@ -1,4 +1,5 @@
 # Filmu un spēļu katalogs v0.1 (B variants - Tkinter)
+# -*- coding: utf-8 -*-
 import tkinter as tk
 mc= "#EDC7CF" #mans saīsinājums main color
 sc ="#EBB7C3" #mans saīsinājums second color
@@ -35,24 +36,35 @@ def atjaunot_sarakstu():
     aprekinat_statistiku()
 
 def pievienot_ierakstu():
-    n = ievade_nosaukums.get()
-    t = ievade_tips.get()
-    z = ievade_zanrs.get()
-    v = int(ievade_vertejums.get())
-    s = ievade_statuss.get()
+    kludas_logs.config(text="")
+    n = ievade_nosaukums.get().strip()
+    t = ievade_tips.get().strip().capitalize()
+    z = ievade_zanrs.get().strip()
+    s = ievade_statuss.get().strip().capitalize()
 
-    # Pārbauda, vai vērtējums ir skaitlis, ja nav, ieliek 0
+    # 1. Pārbauda, vai nav tukšs
+    if n == "" or t == "" or z == "" or s == "":
+        kludas_logs.config(text="⚠️ Kļūda: Visiem laukiem jābūt aizpildītiem!")
+        return
+
+    # 2. Pārbauda tipu
+    if t not in ["Filma", "Spēle", "Seriāls"]:
+        kludas_logs.config(text="⚠️ Kļūda: Tipam jābūt 'Filma', 'Spēle' vai 'Seriāls'!")
+        return
+
+    # 3. Pārbauda statusu
+    if s not in ["Pabeigts", "Plānots", "Iesākts"]:
+        kludas_logs.config(text="⚠️ Kļūda: Statusam jābūt 'Pabeigts', 'Plānots' vai 'Iesākts'!")
+        return
+
+    # 4. Pārbauda, vai vērtējums ir skaitlis (nevis burts) un ir no 0 līdz 10
     try:
-        v = int(ievade_vertejums.get())
+        v = int(ievade_vertejums.get().strip())
+        if v < 0 or v > 10:
+            kludas_logs.config(text="⚠️ Kļūda: Vērtējumam jābūt no 0 līdz 10!")
+            return
     except ValueError:
-        v = 0
-    # Ierobežo vērtējumu intervālā no 0 līdz 10
-    if v > 10:
-        v = 10
-    elif v < 0:
-        v = 0
-
-    if n.strip() == "":  # Neļauj pievienot ierakstu bez nosaukuma
+        kludas_logs.config(text="⚠️ Kļūda: Vērtējumam jābūt skaitlim!")
         return
 
     katalogs.append({
@@ -68,7 +80,30 @@ def pievienot_ierakstu():
     ievade_zanrs.delete(0, tk.END)
     ievade_vertejums.delete(0, tk.END)
     ievade_statuss.delete(0, tk.END)
+    ievade_nosaukums.focus() # Pārvieto kursoru atpakaļ uz 1. lodziņu
     atjaunot_sarakstu()
+
+def nospiests_enter(event):
+    # Ja visi 5 lodziņi ir aizpildīti, uzreiz pievieno ierakstu
+    if (ievade_nosaukums.get().strip() != "" and
+        ievade_tips.get().strip() != "" and
+        ievade_zanrs.get().strip() != "" and
+        ievade_vertejums.get().strip() != "" and
+        ievade_statuss.get().strip() != ""):
+        pievienot_ierakstu()
+        return
+
+    # Ja kāds lodziņš vēl ir tukšs, pārlec uz pirmo tukšo lodziņu
+    if ievade_nosaukums.get().strip() == "":
+        ievade_nosaukums.focus()
+    elif ievade_tips.get().strip() == "":
+        ievade_tips.focus()
+    elif ievade_zanrs.get().strip() == "":
+        ievade_zanrs.focus()
+    elif ievade_vertejums.get().strip() == "":
+        ievade_vertejums.focus()
+    else:
+        ievade_statuss.focus()
 
 logs = tk.Tk()
 logs.title("Filmu un spēļu katalogs v0.1")
@@ -87,11 +122,11 @@ statistikas_logs.pack(pady=5)
 ievades_bloks = tk.Frame(logs, bg=sc, padx=15, pady=10)
 ievades_bloks.pack(pady=10)
 
-tk.Label(ievades_bloks, text="Nosaukums:", font = ("Tahoma", 10, "bold"), bg=sc, fg="black").grid(row=0, column=0, sticky="w", pady=4, padx=(0, 10))
+tk.Label(ievades_bloks, text="Nosaukums:", font = ("Arial", 10, "bold"), bg=sc, fg="black").grid(row=0, column=0, sticky="w", pady=4, padx=(0, 10))
 ievade_nosaukums = tk.Entry(ievades_bloks, width=25)
 ievade_nosaukums.grid(row=0, column=1, pady=4)
 
-tk.Label(ievades_bloks, text="Tips (Filma/Spēle):", font = ("Tahoma", 10, "bold"), bg=sc, fg="black").grid(row=1, column=0, sticky="w", pady=4, padx=(0, 10))
+tk.Label(ievades_bloks, text="Tips (Filma/Spēle/Seriāls):", font = ("Tahoma", 10, "bold"), bg=sc, fg="black").grid(row=1, column=0, sticky="w", pady=4, padx=(0, 10))
 ievade_tips = tk.Entry(ievades_bloks, width=25)
 ievade_tips.grid(row=1, column=1, pady=4)
 
@@ -103,11 +138,22 @@ tk.Label(ievades_bloks, text="Vērtējums (0-10):", font = ("Tahoma", 10, "bold"
 ievade_vertejums = tk.Entry(ievades_bloks, width=25)
 ievade_vertejums.grid(row=3, column=1, pady=4)
 
-tk.Label(ievades_bloks, text="Statuss (Pabeigts/Plānots):", font = ("Tahoma", 10, "bold"), bg=sc, fg="black").grid(row=4, column=0, sticky="w", pady=4, padx=(0, 10))
+tk.Label(ievades_bloks, text="Statuss (Pabeigts/Plānots/Iesākts):", font = ("Tahoma", 10, "bold"), bg=sc, fg="black").grid(row=4, column=0, sticky="w", pady=4, padx=(0, 10))
 ievade_statuss = tk.Entry(ievades_bloks, width=25)
 ievade_statuss.grid(row=4, column=1, pady=4)
 
+ievade_nosaukums.bind("<Return>", nospiests_enter)
+ievade_tips.bind("<Return>", nospiests_enter)
+ievade_zanrs.bind("<Return>", nospiests_enter)
+ievade_vertejums.bind("<Return>", nospiests_enter)
+ievade_statuss.bind("<Return>", nospiests_enter)
+
+kludas_logs = tk.Label(logs, text="", font = ("Tahoma", 10, "bold"), bg=mc, fg="darkred")
+kludas_logs.pack(pady=5)
+
+
 tk.Button(logs, text="Pievienot",font = ("Tahoma", 10, "bold"), bg=sc, fg="black", command=pievienot_ierakstu).pack(pady=60)
 
+ievade_nosaukums.focus() # Sākumā kursors uzreiz ir 1. lodziņā
 atjaunot_sarakstu()
 logs.mainloop()
