@@ -15,20 +15,20 @@ katalogs = [
     {"nosaukums": "Sims4", "tips": "Spēle", "zanrs": "Sandbox", "vertejums": 8, "statuss": "Pabeigts"}
 ]
 
-def aprekinat_statistiku():
+def aprekinat_statistiku(): #aprēķina vidējo vērtējumu un labāko vērtējumu
     summa = 0
     skaits = 0
     maks = -1
     labakais = ''
     for i in katalogs:
-        if i['vertejums'] > 0:
+        if i['vertejums'] > 0: #atraod tikai to, kur vērtējums ir lielāks par 0
             summa += i['vertejums']
             skaits += 1
-            if i['vertejums'] > maks:
+            if i['vertejums'] > maks: #atrod labāko vērtējumu 
                 maks = i['vertejums']
                 labakais = i['nosaukums']
     if skaits > 0:
-        vid = round(summa / skaits, 2)
+        vid = round(summa / skaits, 2) #aprēķina vidējo vērtējumu un noapaļo to līdz 2 cipariem aiz komata
         statistikas_logs.config(text=f"Vidējais vērtējums: {vid}/10 | Labākais: {labakais} ({maks}/10)")
     else:
         statistikas_logs.config(text="Vidējais vērtējums: nav datu")
